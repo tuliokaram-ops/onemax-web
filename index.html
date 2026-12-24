@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Max Studio — Instalador Web Bluetooth (466×466)</title>
+  <style>
+    :root { --bg: #070d14; --card: #0e1824; --border: #1e3144; --fg: #e8f3fa; --muted: #8aa7ba; --cyan: #48e0ff; --gold: #d6a254; --ok: #34d399; --err: #f87171; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--fg); padding: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .preview { display: flex; align-items: center; gap: 16px; }
+    .preview img { width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--border); background: #000; }
+    .btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: 0; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #25b4e8, #48e0ff); color: #03121c; }
+    .btn-gold { background: linear-gradient(135deg, #c68e3e, #e5b76b); color: #1a1103; }
+    .btn-sec { background: #142434; color: var(--fg); border: 1px solid var(--border); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar-bg { width: 100%; height: 10px; background: #08111a; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width .15s; }
+    pre { margin: 0; font-size: 11px; color: #9ad1e8; background: #050a10; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #102436; color: var(--cyan); border: 1px solid var(--border); }
+    input[type="text"], input[type="file"] { width: 100%; padding: 9px 10px; border-radius: 10px; background: #08111a; color: var(--fg); border: 1px solid var(--border); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h1>Watch One Max — Instalador Direto</h1>
+          <p class="sub">Protocolo nativo MOYOUNG-V2 (<code style="color:var(--cyan)">0xBA / 0x74 / 0000fee6</code>)</p>
+        </div>
+        <span id="statusBadge" class="badge">Desconectado</span>
+      </div>
+    </div>
+
+    <div class="card preview">
+      <img src="./onemax_fenix8_preview.png" alt="Preview Fenix 8" onerror="this.style.display='none'" />
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:15px;">Fenix 8 Tático PT-BR</div>
+        <p class="sub" style="margin-top:4px;">466×466 · JieLi tpls=88 · Hora, BPM, Passos, Calorias, Data DD/MM, Bateria e D S T Q Q S S</p>
+        <p id="fileInfo" class="sub" style="margin-top:6px;color:var(--gold);">Carregando onemax_fenix8_pt.bin...</p>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <button id="btnConnect" class="btn btn-primary">1. Conectar ao Watch One Max (Bluetooth)</button>
+
+      <label style="font-size:12px;color:var(--muted);">Ou escolha outro arquivo .bin 466×466 (opcional):</label>
+      <input id="fileInput" type="file" accept=".bin" />
+
+      <button id="btnFlash" class="btn btn-gold" disabled>2. Instalar Watchface no Relógio (Slot 10)</button>
+
+      <div class="bar-bg"><div id="bar" class="bar-fg"></div></div>
+      <div id="pctText" class="sub" style="text-align:center;">Aguardando conexão... (mantenha bateria do relógio acima de 30%)</div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);">TESTES RÁPIDOS BLE</div>
+      <div class="row">
+        <button id="btnBuzz" class="btn btn-sec" disabled>Vibrar Relógio</button>
+        <button id="btnBat" class="btn btn-sec" disabled>Ler Bateria</button>
+      </div>
+      <div class="row" style="grid-template-columns:2fr 1fr;">
+        <input id="msgText" type="text" value="One Max conectado!" placeholder="Mensagem pro relógio" />
+        <button id="btnNotify" class="btn btn-sec" disabled>Enviar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">LOG EM TEMPO REAL</div>
+      <pre id="log">Pronto. Abra no Chrome (Android) ou Bluefy (iPhone/iPad).</pre>
+    </div>
+  </div>
+
+  <script>
+    const SVC_MOYOUNG = '0000feea-0000-1000-8000-00805f9b34fb';
+    const SVC_BAT     = '0000180f-0000-1000-8000-00805f9b34fb';
+    const CHR_CTRL    = '0000fee2-0000-1000-8000-00805f9b34fb';
+    const CHR_NOTIFY  = '0000fee3-0000-1000-8000-00805f9b34fb';
+    const CHR_DATA    = '0000fee6-0000-1000-8000-00805f9b34fb';
+    const CHR_BAT     = '00002a19-0000-1000-8000-00805f9b34fb';
+
+    let device, server, chrCtrl, chrNotify, chrData, chrBat;
+    let binBytes = null;
+    let blockSize = 8192;
+    let pendingAckResolver = null;
+    let pendingBlockSizeResolver = null;
+
+    const $ = (id) => document.getElementById(id);
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      $('log').textContent += `\n[${ts}] ${msg}`;
+      $('log').scrollTop = $('log').scrollHeight;
+    }
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const toHex = (u8) => Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join(' ');
+
+    // Auto-load bundled Fenix 8 .bin if served over HTTP/HTTPS
+    fetch('./onemax_fenix8_pt.bin')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(buf => {
+        binBytes = new Uint8Array(buf);
+        $('fileInfo').textContent = `Pronto: onemax_fenix8_pt.bin (${binBytes.length.toLocaleString()} bytes)`;
+        updateButtons();
+      })
+      .catch(() => {
+        $('fileInfo').textContent = 'Selecione o arquivo onemax_fenix8_pt.bin abaixo.';
+      });
+
+    $('fileInput').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      binBytes = new Uint8Array(await f.arrayBuffer());
+      $('fileInfo').textContent = `Selecionado: ${f.name} (${binBytes.length.toLocaleString()} bytes)`;
+      log(`Arquivo carregado: ${f.name} (${binBytes.length} bytes)`);
+      updateButtons();
+    };
+
+    function updateButtons() {
+      const conn = !!(device && device.gatt && device.gatt.connected && chrCtrl && chrData);
+      $('btnFlash').disabled = !(conn && binBytes && binBytes.length > 512 && binBytes.length <= 1048576);
+      $('btnBuzz').disabled = !conn;
+      $('btnBat').disabled = !chrBat;
+      $('btnNotify').disabled = !conn;
+    }
+
+    function onNotify(event) {
+      const v = new Uint8Array(event.target.value.buffer);
+      if (v.length >= 5 && v[0] === 0xfe && v[1] === 0xea && v[2] === 0x20) {
+        const cmd = v[4];
+        if (cmd === 0xba && v.length >= 8) {
+          blockSize = v[6] | (v[7] << 8);
+          log(`← Relógio confirmou bloco = ${blockSize} bytes (${toHex(v)})`);
+          if (pendingBlockSizeResolver) { pendingBlockSizeResolver(blockSize); pendingBlockSizeResolver = null; }
+          return;
+        }
+        if (cmd === 0x74 && v.length >= 7) {
+          const offsetIdx = (v[5] << 8) | v[6];
+          if (offsetIdx >= 0xff00) {
+            log(`← Aviso/erro 0x74 do relógio: ${toHex(v)}`);
+          }
+          if (pendingAckResolver) { pendingAckResolver(offsetIdx); pendingAckResolver = null; }
+          return;
+        }
+      }
+      log(`← Notify: ${toHex(v)}`);
+    }
+
+    $('btnConnect').onclick = async () => {
+      try {
+        if (!navigator.bluetooth) {
+          alert('Web Bluetooth não disponível neste navegador. Use Chrome no Android (http://localhost:8080 ou HTTPS) ou Bluefy no iPhone.');
+          return;
+        }
+        log('Procurando Watch One Max...');
+        device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [SVC_MOYOUNG, SVC_BAT]
+        });
+        device.addEventListener('gattserverdisconnected', () => {
+          $('statusBadge').textContent = 'Desconectado';
+          log('Desconectado do relógio.');
+          updateButtons();
+        });
+        server = await device.gatt.connect();
+        const svc = await server.getPrimaryService(SVC_MOYOUNG);
+        chrCtrl   = await svc.getCharacteristic(CHR_CTRL);
+        chrNotify = await svc.getCharacteristic(CHR_NOTIFY);
+        chrData   = await svc.getCharacteristic(CHR_DATA);
+        await chrNotify.startNotifications();
+        chrNotify.addEventListener('characteristicvaluechanged', onNotify);
+
+        try {
+          const bSvc = await server.getPrimaryService(SVC_BAT);
+          chrBat = await bSvc.getCharacteristic(CHR_BAT);
+        } catch (_) {}
+
+        $('statusBadge').textContent = `Conectado: ${device.name || 'One Max'}`;
+        $('pctText').textContent = 'Conectado! Clique no botão dourado para instalar.';
+        log(`Conectado com sucesso a ${device.name}!`);
+        updateButtons();
+      } catch (e) {
+        log(`Erro na conexão: ${e.message}`);
+      }
+    };
+
+    async function writeCtrl(bytes) {
+      const u8 = new Uint8Array(bytes);
+      if (chrCtrl.writeValueWithoutResponse) await chrCtrl.writeValueWithoutResponse(u8);
+      else await chrCtrl.writeValue(u8);
+    }
+
+    $('btnBuzz').onclick = async () => {
+      await writeCtrl([0xfe, 0xea, 0x20, 0x05, 0x61]);
+      log('→ Comando Vibrar (0x61) enviado.');
+    };
+
+    $('btnBat').onclick = async () => {
+      const val = (await chrBat.readValue()).getUint8(0);
+      const chg = val > 100;
+      const pct = chg ? val - 100 : val;
+      log(`← Bateria: ${pct}%${chg ? ' (carregando)' : ''}`);
+    };
+
+    $('btnNotify').onclick = async () => {
+      const text = $('msgText').value || 'Teste One Max';
+      const enc = new TextEncoder().encode(text).slice(0, 120);
+      const pkt = new Uint8Array(6 + enc.length);
+      pkt[0] = 0xfe; pkt[1] = 0xea; pkt[2] = 0x20; pkt[3] = pkt.length; pkt[4] = 0x72; pkt[5] = 0x02;
+      pkt.set(enc, 6);
+      await writeCtrl(pkt);
+      log(`→ Notificação enviada: "${text}"`);
+    };
+
+    $('btnFlash').onclick = async () => {
+      if (!binBytes) return;
+      $('btnFlash').disabled = true;
+      try {
+        if (binBytes[0] !== 0x23 || binBytes[1] !== 0x00 || binBytes[2] !== 0xff || binBytes[3] !== 0xff) {
+          throw new Error('Cabeçalho inválido! Este .bin não é do formato 0x0023 (466x466) do Watch One Max.');
+        }
+        if (binBytes.length > 1048576) {
+          throw new Error('Arquivo maior que 1 MB.');
+        }
+
+        // Passo 1: Negociar tamanho de bloco (0xBA 01)
+        log('→ Passo 1: Solicitando tamanho de bloco (fe ea 20 06 ba 01)...');
+        const pBlock = new Promise(res => {
+          pendingBlockSizeResolver = res;
+          setTimeout(() => { if (pendingBlockSizeResolver) { pendingBlockSizeResolver = null; res(8192); } }, 2000);
+        });
+        await writeCtrl([0xfe, 0xea, 0x20, 0x06, 0xba, 0x01]);
+        blockSize = await pBlock;
+        await sleep(120);
+
+        // Passo 2: Iniciar transferência (0x74 + tamanho uint32 BE)
+        const sz = binBytes.length;
+        const initPkt = [0xfe, 0xea, 0x20, 0x09, 0x74, (sz >> 24) & 0xff, (sz >> 16) & 0xff, (sz >> 8) & 0xff, sz & 0xff];
+        log(`→ Passo 2: Iniciando envio de ${sz.toLocaleString()} bytes (${toHex(initPkt)})...`);
+
+        const waitAck = (timeoutMs = 10000) => new Promise((res, rej) => {
+          const t = setTimeout(() => { pendingAckResolver = null; rej(new Error('Timeout esperando ACK 0x74 do relógio')); }, timeoutMs);
+          pendingAckResolver = (idx) => { clearTimeout(t); res(idx); };
+        });
+
+        let ackPromise = waitAck();
+        await writeCtrl(initPkt);
+        let nextIdx = await ackPromise;
+        if (nextIdx >= 0xff00) {
+          throw new Error(`Relógio recusou início (código 0x${nextIdx.toString(16)}). Verifique se a bateria do relógio está acima de 30%.`);
+        }
+        log(`← Relógio pronto! Iniciando do bloco ${nextIdx}.`);
+
+        // Passo 3: Enviar blocos de blockSize (8192B) pela característica 0000fee6
+        const totalBlocks = Math.ceil(sz / blockSize);
+        let chunk = 240;
+
+        while (nextIdx < totalBlocks) {
+          const start = nextIdx * blockSize;
+          const end = Math.min(start + blockSize, sz);
+          const block = binBytes.subarray(start, end);
+
+          const isLast = (nextIdx === totalBlocks - 1);
+          ackPromise = isLast ? null : waitAck(12000);
+
+          for (let off = 0; off < block.length; off += chunk) {
+            const slice = block.subarray(off, Math.min(off + chunk, block.length));
+            try {
+              if (chrData.writeValueWithoutResponse) await chrData.writeValueWithoutResponse(slice);
+              else await chrData.writeValue(slice);
+            } catch (writeErr) {
+              if (chunk > 20) {
+                log(`MTU menor detectado, reduzindo fatia para 20B...`);
+                chunk = 20;
+                off -= 20;
+                continue;
+              }
+              throw writeErr;
+            }
+            await sleep(10);
+          }
+
+          const pct = Math.min(100, Math.round((end / sz) * 100));
+          $('bar').style.width = pct + '%';
+          $('pctText').textContent = `Enviando watchface: ${pct}% (bloco ${nextIdx + 1}/${totalBlocks})`;
+
+          if (isLast) {
+            log('✅ Último bloco enviado! Aguardando o relógio aplicar a nova watchface...');
+            break;
+          }
+          nextIdx = await ackPromise;
+          if (nextIdx >= 0xff00) {
+            throw new Error(`Relógio retornou erro 0x${nextIdx.toString(16)} durante a gravação.`);
+          }
+        }
+
+        $('bar').style.width = '100%';
+        $('pctText').textContent = '✅ Watchface Fenix 8 instalada com sucesso! Olhe no relógio!';
+      } catch (e) {
+        log(`❌ Erro no envio: ${e.message}`);
+        $('pctText').textContent = `Erro: ${e.message}`;
+      } finally {
+        updateButtons();
+      }
+    };
+  </script>
+</body>
+</html>
