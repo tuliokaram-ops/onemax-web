@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Max Studio — Instalador Web Bluetooth (466×466)</title>
+  <title>One Max Studio v2.0 — Instalador JieLi (466×466)</title>
   <style>
     :root { --bg: #070d14; --card: #0e1824; --border: #1e3144; --fg: #e8f3fa; --muted: #8aa7ba; --cyan: #48e0ff; --gold: #d6a254; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -18,11 +18,12 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #25b4e8, #48e0ff); color: #03121c; }
     .btn-gold { background: linear-gradient(135deg, #c68e3e, #e5b76b); color: #1a1103; }
+    .btn-danger { background: #3b1720; color: #fca5a5; border: 1px solid #7f1d1d; }
     .btn-sec { background: #142434; color: var(--fg); border: 1px solid var(--border); }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .bar-bg { width: 100%; height: 10px; background: #08111a; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
     .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width .15s; }
-    pre { margin: 0; font-size: 11px; color: #9ad1e8; background: #050a10; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 180px; overflow: auto; white-space: pre-wrap; }
+    pre { margin: 0; font-size: 11px; color: #9ad1e8; background: #050a10; border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 200px; overflow: auto; white-space: pre-wrap; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #102436; color: var(--cyan); border: 1px solid var(--border); }
     input[type="text"], input[type="file"] { width: 100%; padding: 9px 10px; border-radius: 10px; background: #08111a; color: var(--fg); border: 1px solid var(--border); font-size: 13px; }
   </style>
@@ -33,17 +34,17 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Instalador Direto</h1>
-          <p class="sub">Protocolo nativo MOYOUNG-V2 (<code style="color:var(--cyan)">0xBA / 0x74 / 0000fee6 · v1.2</code>)</p>
+          <p class="sub">Protocolo JieLi exato (<code style="color:var(--cyan)">CRC16 0xFEEA + 0xB4 11 · v2.0</code>)</p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
     </div>
 
     <div class="card preview">
-      <img src="./onemax_fenix8_preview.png" alt="Preview Fenix 8" onerror="this.style.display='none'" />
+      <img src="./onemax_fenix8_preview.png" alt="Preview Fenix 8 Titanium Pro" onerror="this.style.display='none'" />
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:15px;">Fenix 8 Tático PT-BR</div>
-        <p class="sub" style="margin-top:4px;">466×466 · JieLi tpls=88 · Hora, BPM, Passos, Calorias, Data DD/MM, Bateria e D S T Q Q S S</p>
+        <div style="font-weight:700;font-size:15px;">Fenix 8 Titanium Pro PT-BR</div>
+        <p class="sub" style="margin-top:4px;">466×466 · JieLi tpls=88 · Hora 3D, BPM, Passos, Calorias, Data DD/MM, Bateria e D S T Q Q S S</p>
         <p id="fileInfo" class="sub" style="margin-top:6px;color:var(--gold);">Carregando onemax_fenix8_pt.bin...</p>
       </div>
     </div>
@@ -51,17 +52,23 @@
     <div class="card" style="display:flex;flex-direction:column;gap:10px;">
       <button id="btnConnect" class="btn btn-primary">1. Conectar ao Watch One Max (Bluetooth)</button>
 
+      <div id="storageInfo" class="sub" style="color:var(--cyan);display:none;"></div>
+
       <label style="font-size:12px;color:var(--muted);">Ou escolha outro arquivo .bin 466×466 (opcional):</label>
       <input id="fileInput" type="file" accept=".bin" />
 
-      <button id="btnFlash" class="btn btn-gold" disabled>2. Instalar Watchface no Relógio (Slot 10)</button>
+      <button id="btnFlash" class="btn btn-gold" disabled>2. Instalar Fenix 8 Titanium Pro no Relógio</button>
 
       <div class="bar-bg"><div id="bar" class="bar-fg"></div></div>
-      <div id="pctText" class="sub" style="text-align:center;">Aguardando conexão... (mantenha bateria do relógio acima de 30%)</div>
+      <div id="pctText" class="sub" style="text-align:center;">Aguardando conexão... (bateria do relógio > 30%)</div>
     </div>
 
     <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-      <div style="font-size:12px;font-weight:700;color:var(--muted);">TESTES RÁPIDOS BLE</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);">GERENCIAR SLOTS & TESTES BLE</div>
+      <div class="row">
+        <button id="btnQuerySlots" class="btn btn-sec" disabled>Ver Memória / Slots</button>
+        <button id="btnClearSlots" class="btn btn-danger" disabled>Apagar WFs Instaladas</button>
+      </div>
       <div class="row">
         <button id="btnBuzz" class="btn btn-sec" disabled>Vibrar Relógio</button>
         <button id="btnBat" class="btn btn-sec" disabled>Ler Bateria</button>
@@ -74,7 +81,7 @@
 
     <div class="card">
       <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">LOG EM TEMPO REAL</div>
-      <pre id="log">Pronto. Abra no Chrome (Android) ou Bluefy (iPhone/iPad).</pre>
+      <pre id="log">v2.0 pronto (protocolo JieLi com CRC16 0xFEEA + registro 0xB4 11 + limpeza de slot).</pre>
     </div>
   </div>
 
@@ -89,8 +96,13 @@
     let device, server, chrCtrl, chrNotify, chrData, chrBat;
     let binBytes = null;
     let blockSize = 8192;
-    let pendingAckResolver = null;
+    let freeStorageBytes = null;
+    let displayFaceId = null;
+    let downloadedFaceIds = [];
+
     let pendingBlockSizeResolver = null;
+    let pendingAckResolver = null;
+    let pendingInstallConfirmResolver = null;
 
     const $ = (id) => document.getElementById(id);
     function log(msg) {
@@ -101,12 +113,26 @@
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const toHex = (u8) => Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join(' ');
 
-    // Auto-load bundled Fenix 8 .bin if served over HTTP/HTTPS
+    // Exact MoYoung/CRREPA JieLi CRC16 seeded with 0xFEEA (verified bit-exact = 0xc88f!)
+    function jieliCrc16(buf, initCrc = 0xfeea) {
+      let crc = initCrc & 0xffff;
+      for (let i = 0; i < buf.length; i++) {
+        crc = ((crc & 0xff) << 8) | ((crc & 0xff00) >>> 8);
+        crc ^= buf[i];
+        crc ^= (crc & 0xff) >>> 4;
+        crc ^= (crc & 0xff) << 12;
+        crc ^= (crc & 0xff) << 5;
+        crc &= 0xffff;
+      }
+      return crc;
+    }
+
     fetch('./onemax_fenix8_pt.bin')
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(buf => {
         binBytes = new Uint8Array(buf);
-        $('fileInfo').textContent = `Pronto: onemax_fenix8_pt.bin (${binBytes.length.toLocaleString()} bytes)`;
+        const crc = jieliCrc16(binBytes);
+        $('fileInfo').textContent = `Pronto: onemax_fenix8_pt.bin (${binBytes.length.toLocaleString()} B · CRC 0x${crc.toString(16).toUpperCase()})`;
         updateButtons();
       })
       .catch(() => {
@@ -117,45 +143,141 @@
       const f = e.target.files[0];
       if (!f) return;
       binBytes = new Uint8Array(await f.arrayBuffer());
-      $('fileInfo').textContent = `Selecionado: ${f.name} (${binBytes.length.toLocaleString()} bytes)`;
-      log(`Arquivo carregado: ${f.name} (${binBytes.length} bytes)`);
+      const crc = jieliCrc16(binBytes);
+      $('fileInfo').textContent = `Selecionado: ${f.name} (${binBytes.length.toLocaleString()} B · CRC 0x${crc.toString(16).toUpperCase()})`;
+      log(`Arquivo carregado: ${f.name} (${binBytes.length} B, CRC 0x${crc.toString(16)})`);
       updateButtons();
     };
 
     function updateButtons() {
       const conn = !!(device && device.gatt && device.gatt.connected && chrCtrl && chrData);
       $('btnFlash').disabled = !(conn && binBytes && binBytes.length > 512 && binBytes.length <= 1048576);
+      $('btnQuerySlots').disabled = !conn;
+      $('btnClearSlots').disabled = !conn;
       $('btnBuzz').disabled = !conn;
       $('btnBat').disabled = !chrBat;
       $('btnNotify').disabled = !conn;
     }
 
+    function updateStorageUI() {
+      const el = $('storageInfo');
+      if (freeStorageBytes === null && downloadedFaceIds.length === 0) return;
+      el.style.display = 'block';
+      const kb = freeStorageBytes !== null ? `${Math.round(freeStorageBytes / 1024)} KB livres` : '?';
+      const ids = downloadedFaceIds.length ? downloadedFaceIds.map(id => `#${id}`).join(', ') : 'nenhuma';
+      el.textContent = `Memória JieLi: ${kb} · WFs instaladas: ${ids}`;
+    }
+
     function onNotify(event) {
       const v = new Uint8Array(event.target.value.buffer);
-      if (v.length >= 5 && v[0] === 0xfe && v[1] === 0xea && v[2] === 0x20) {
+      if (v.length >= 5 && v[0] === 0xfe && v[1] === 0xea) {
         const cmd = v[4];
-        if (cmd === 0xba && v.length >= 8) {
-          blockSize = v[6] | (v[7] << 8);
-          log(`← Relógio confirmou bloco = ${blockSize} bytes (${toHex(v)})`);
+        const body = v.subarray(5);
+
+        // 0xBA 01: negotiated block length (u16 LE)
+        if (cmd === 0xba && body.length >= 3 && body[0] === 0x01) {
+          blockSize = body[1] | (body[2] << 8);
+          log(`← Bloco JieLi confirmado: ${blockSize} bytes`);
           if (pendingBlockSizeResolver) { pendingBlockSizeResolver(blockSize); pendingBlockSizeResolver = null; }
           return;
         }
-        if (cmd === 0x74 && v.length >= 7) {
-          const offsetIdx = (v[5] << 8) | v[6];
-          if (offsetIdx >= 0xff00) {
-            log(`← Aviso/erro 0x74 do relógio: ${toHex(v)}`);
+
+        // 0x74: watchface transfer chunk ACK or completion CRC (ff ff <crc_hi> <crc_lo>)
+        if (cmd === 0x74 && body.length >= 2) {
+          const off = (body[0] << 8) | body[1];
+          const devCrc = body.length >= 4 ? ((body[2] << 8) | body[3]) : 0;
+          if (off === 0xffff) {
+            log(`← Relógio concluiu recepção: 74 ff ff ${devCrc.toString(16).padStart(4, '0')}`);
           }
-          if (pendingAckResolver) { pendingAckResolver(offsetIdx); pendingAckResolver = null; }
+          if (pendingAckResolver) {
+            const r = pendingAckResolver;
+            pendingAckResolver = null;
+            r({ isComplete: off === 0xffff, chunkIndex: off, deviceCrc: devCrc });
+          }
           return;
+        }
+
+        // 0xB4: JieLi watchface slot management
+        if (cmd === 0xb4 && body.length >= 1) {
+          const sub = body[0];
+          // 0xB4 10: CRPJieliSupportWatchFaceInfo (displayId u32 LE + freeBytes u32 LE + supportTypes...)
+          if (sub === 0x10 && body.length >= 9) {
+            displayFaceId = (body[1] | (body[2] << 8) | (body[3] << 16) | (body[4] << 24)) >>> 0;
+            freeStorageBytes = (body[5] | (body[6] << 8) | (body[7] << 16) | (body[8] << 24)) >>> 0;
+            log(`← JieLi Info: ativo=#${displayFaceId}, livre=${freeStorageBytes.toLocaleString()} B`);
+            updateStorageUI();
+            return;
+          }
+          // 0xB4 12: downloaded JieLi watchface IDs (packed u32 LE starting at body[1])
+          if (sub === 0x12) {
+            downloadedFaceIds = [];
+            for (let i = 1; i + 3 < body.length; i += 4) {
+              const id = (body[i] | (body[i + 1] << 8) | (body[i + 2] << 16) | (body[i + 3] << 24)) >>> 0;
+              if (id > 0) downloadedFaceIds.push(id);
+            }
+            log(`← WFs baixadas no relógio: [${downloadedFaceIds.join(', ')}]`);
+            updateStorageUI();
+            return;
+          }
+          // 0xB4 02: install confirmation (body[1] === 0 => success!)
+          if (sub === 0x02 && body.length >= 2) {
+            const ok = body[1] === 0x00;
+            log(`← Confirmação JieLi 0xB4 02: ${ok ? 'SUCESSO (0x00)!' : 'código 0x' + body[1].toString(16)}`);
+            if (pendingInstallConfirmResolver) {
+              const r = pendingInstallConfirmResolver;
+              pendingInstallConfirmResolver = null;
+              r(ok);
+            }
+            return;
+          }
         }
       }
       log(`← Notify: ${toHex(v)}`);
     }
 
+    async function writeCtrl(bytes) {
+      const u8 = new Uint8Array(bytes);
+      if (chrCtrl.writeValueWithoutResponse) await chrCtrl.writeValueWithoutResponse(u8);
+      else await chrCtrl.writeValue(u8);
+    }
+
+    function encodeFrame(cmd, payload = []) {
+      const len = 5 + payload.length;
+      const b2 = 0x20 | ((len >>> 8) & 0x0f);
+      return [0xfe, 0xea, b2, len & 0xff, cmd, ...payload];
+    }
+
+    function u32LeBytes(v) {
+      return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
+    }
+
+    async function querySlots() {
+      await writeCtrl(encodeFrame(0xb4, [0x10]));
+      await sleep(220);
+      await writeCtrl(encodeFrame(0xb4, [0x12]));
+      await sleep(350);
+    }
+
+    async function deleteDownloadedIds(ids) {
+      if (!ids.length) {
+        log('Nenhuma watchface baixada para apagar.');
+        return;
+      }
+      // Switch to factory face #3 first so watch allows deleting active cloud face
+      await writeCtrl(encodeFrame(0x19, [0x03]));
+      await sleep(250);
+      const payload = [0x13, ids.length & 0xff];
+      for (const id of ids) payload.push(...u32LeBytes(id));
+      log(`→ Apagando WFs [${ids.join(', ')}] (0xB4 13)...`);
+      await writeCtrl(encodeFrame(0xb4, payload));
+      await sleep(1500);
+      await querySlots();
+    }
+
     $('btnConnect').onclick = async () => {
       try {
         if (!navigator.bluetooth) {
-          alert('Web Bluetooth não disponível neste navegador. Use Chrome no Android (http://localhost:8080 ou HTTPS) ou Bluefy no iPhone.');
+          alert('Web Bluetooth não disponível neste navegador. Use Chrome no Android.');
           return;
         }
         log('Procurando Watch One Max...');
@@ -182,40 +304,38 @@
         } catch (_) {}
 
         $('statusBadge').textContent = `Conectado: ${device.name || 'One Max'}`;
-        $('pctText').textContent = 'Conectado! Clique no botão dourado para instalar.';
-        log(`Conectado com sucesso a ${device.name}!`);
+        $('pctText').textContent = 'Conectado! Consultando memória do relógio...';
+        log(`Conectado a ${device.name}!`);
         updateButtons();
+        await querySlots();
+        $('pctText').textContent = 'Pronto! Clique no botão dourado para instalar.';
       } catch (e) {
         log(`Erro na conexão: ${e.message}`);
       }
     };
 
-    async function writeCtrl(bytes) {
-      const u8 = new Uint8Array(bytes);
-      if (chrCtrl.writeValueWithoutResponse) await chrCtrl.writeValueWithoutResponse(u8);
-      else await chrCtrl.writeValue(u8);
-    }
+    $('btnQuerySlots').onclick = async () => { await querySlots(); };
+    $('btnClearSlots').onclick = async () => {
+      await querySlots();
+      await deleteDownloadedIds(downloadedFaceIds);
+    };
 
     $('btnBuzz').onclick = async () => {
-      await writeCtrl([0xfe, 0xea, 0x20, 0x05, 0x61]);
+      await writeCtrl(encodeFrame(0x61));
       log('→ Comando Vibrar (0x61) enviado.');
     };
 
     $('btnBat').onclick = async () => {
       const val = (await chrBat.readValue()).getUint8(0);
       const chg = val > 100;
-      const pct = chg ? val - 100 : val;
-      log(`← Bateria: ${pct}%${chg ? ' (carregando)' : ''}`);
+      log(`← Bateria: ${chg ? val - 100 : val}%${chg ? ' (carregando)' : ''}`);
     };
 
     $('btnNotify').onclick = async () => {
       const text = $('msgText').value || 'Teste One Max';
-      const enc = new TextEncoder().encode(text).slice(0, 120);
-      const pkt = new Uint8Array(6 + enc.length);
-      pkt[0] = 0xfe; pkt[1] = 0xea; pkt[2] = 0x20; pkt[3] = pkt.length; pkt[4] = 0x72; pkt[5] = 0x02;
-      pkt.set(enc, 6);
-      await writeCtrl(pkt);
-      log(`→ Notificação enviada: "${text}"`);
+      const enc = Array.from(new TextEncoder().encode(text).slice(0, 120));
+      await writeCtrl(encodeFrame(0x41, [0x06, ...enc]));
+      log(`→ Notificação WhatsApp enviada: "${text}"`);
     };
 
     $('btnFlash').onclick = async () => {
@@ -223,50 +343,59 @@
       $('btnFlash').disabled = true;
       try {
         if (binBytes[0] !== 0x23 || binBytes[1] !== 0x00 || binBytes[2] !== 0xff || binBytes[3] !== 0xff) {
-          throw new Error('Cabeçalho inválido! Este .bin não é do formato 0x0023 (466x466) do Watch One Max.');
+          throw new Error('Cabeçalho inválido! Este .bin não é do formato 0x0023 (466x466).');
         }
-        if (binBytes.length > 1048576) {
-          throw new Error('Arquivo maior que 1 MB.');
+        const localCrc = jieliCrc16(binBytes, 0xfeea);
+
+        // Passo 0: Verificar memória livre e limpar slot antigo se necessário
+        $('pctText').textContent = 'Verificando espaço na memória do relógio...';
+        await querySlots();
+        if (freeStorageBytes !== null && freeStorageBytes <= binBytes.length + 4096 && downloadedFaceIds.length > 0) {
+          $('pctText').textContent = 'Liberando espaço no Slot 10...';
+          await deleteDownloadedIds(downloadedFaceIds);
         }
 
         // Passo 1: Negociar tamanho de bloco (0xBA 01)
-        log('→ Passo 1: Solicitando tamanho de bloco (fe ea 20 06 ba 01)...');
+        log('→ Passo 1: Negociando bloco JieLi (0xBA 01)...');
         const pBlock = new Promise(res => {
           pendingBlockSizeResolver = res;
           setTimeout(() => { if (pendingBlockSizeResolver) { pendingBlockSizeResolver = null; res(8192); } }, 2000);
         });
-        await writeCtrl([0xfe, 0xea, 0x20, 0x06, 0xba, 0x01]);
+        await writeCtrl(encodeFrame(0xba, [0x01]));
         blockSize = await pBlock;
         await sleep(120);
 
-        // Passo 2: Iniciar transferência (0x74 + tamanho uint32 BE)
+        // Passo 2: Iniciar transferência (0x74 + tamanho u32 BE)
         const sz = binBytes.length;
-        const initPkt = [0xfe, 0xea, 0x20, 0x09, 0x74, (sz >> 24) & 0xff, (sz >> 16) & 0xff, (sz >> 8) & 0xff, sz & 0xff];
-        log(`→ Passo 2: Iniciando envio de ${sz.toLocaleString()} bytes (${toHex(initPkt)})...`);
+        const initPkt = encodeFrame(0x74, [(sz >>> 24) & 0xff, (sz >>> 16) & 0xff, (sz >>> 8) & 0xff, sz & 0xff]);
+        log(`→ Passo 2: Iniciando envio de ${sz.toLocaleString()} B (CRC local 0x${localCrc.toString(16)})...`);
 
-        const waitAck = (timeoutMs = 10000) => new Promise((res, rej) => {
-          const t = setTimeout(() => { pendingAckResolver = null; rej(new Error('Timeout esperando ACK 0x74 do relógio')); }, timeoutMs);
-          pendingAckResolver = (idx) => { clearTimeout(t); res(idx); };
+        const waitAck = (timeoutMs = 15000) => new Promise((res, rej) => {
+          const t = setTimeout(() => { pendingAckResolver = null; rej(new Error('Timeout esperando resposta 0x74')); }, timeoutMs);
+          pendingAckResolver = (ev) => { clearTimeout(t); res(ev); };
         });
 
         let ackPromise = waitAck();
         await writeCtrl(initPkt);
-        let nextIdx = await ackPromise;
-        if (nextIdx >= 0xff00) {
-          throw new Error(`Relógio recusou início (código 0x${nextIdx.toString(16)}). Verifique se a bateria do relógio está acima de 30%.`);
+        let ev = await ackPromise;
+        if (ev.isComplete) {
+          throw new Error(`Relógio recusou início (código 0x${ev.deviceCrc.toString(16)}). Tente "Apagar WFs Instaladas" e confira bateria > 30%.`);
         }
-        log(`← Relógio pronto! Iniciando do bloco ${nextIdx}.`);
+        log(`← Relógio pronto! Enviando blocos de ${blockSize} B...`);
 
-        // Passo 3: Enviar blocos de blockSize (8192B) pela característica 0000fee6
+        // Passo 3: Stream de blocos em 0000fee6
         const totalBlocks = Math.ceil(sz / blockSize);
         let chunk = 240;
+        let maxSent = 0;
 
-        while (nextIdx < totalBlocks) {
-          const start = nextIdx * blockSize;
+        while (!ev.isComplete) {
+          const idx = ev.chunkIndex;
+          const start = idx * blockSize;
           const end = Math.min(start + blockSize, sz);
+          if (start >= sz) throw new Error(`Offset inválido ${idx}`);
           const block = binBytes.subarray(start, end);
+          if (end > maxSent) maxSent = end;
 
-          const isLast = (nextIdx === totalBlocks - 1);
           ackPromise = waitAck(15000);
 
           for (let off = 0; off < block.length; off += chunk) {
@@ -276,43 +405,65 @@
               else await chrData.writeValue(slice);
             } catch (writeErr) {
               if (chunk > 20) {
-                log(`MTU menor detectado, reduzindo fatia para 20B...`);
+                log('MTU menor detectado, reduzindo fatia para 20 B...');
                 chunk = 20;
                 off -= 20;
                 continue;
               }
               throw writeErr;
             }
-            await sleep(10);
+            await sleep(8);
           }
 
-          const pct = Math.min(100, Math.round((end / sz) * 100));
+          const pct = Math.min(98, Math.round((end / sz) * 98));
           $('bar').style.width = pct + '%';
-          $('pctText').textContent = `Enviando watchface: ${pct}% (bloco ${nextIdx + 1}/${totalBlocks})`;
+          $('pctText').textContent = `Enviando: ${pct}% (bloco ${idx + 1}/${totalBlocks})`;
 
-          nextIdx = await ackPromise;
-          if (isLast || nextIdx === 0xffff) {
-            log(`← Relógio confirmou recebimento total (0x${nextIdx.toString(16)})! Finalizando e ativando Slot 10...`);
-            await sleep(150);
-            await writeCtrl([0xfe, 0xea, 0x20, 0x09, 0x74, 0x00, 0x00, 0x00, 0x00]);
-            log('→ Enviado FACE_FINISH (74 00 00 00 00)');
-            await sleep(250);
-            await writeCtrl([0xfe, 0xea, 0x20, 0x0a, 0xb4, 0x11, 0x30, 0x04, 0x00, 0x00]);
-            log('→ Enviado FACE_SET_XFER (b4 11 30 04 00 00)');
-            await sleep(250);
-            await writeCtrl([0xfe, 0xea, 0x20, 0x06, 0x19, 0x0a]);
-            log('→ Enviado SET_FACE Slot 10 (19 0a)');
-            break;
-          }
-          if (nextIdx >= 0xff00) {
-            throw new Error(`Relógio retornou erro 0x${nextIdx.toString(16)} durante a gravação.`);
-          }
+          ev = await ackPromise;
         }
 
+        // Passo 4: Verificar CRC16(0xFEEA) retornado pelo relógio!
+        if (maxSent < sz) {
+          await writeCtrl(encodeFrame(0x74, [0xff, 0xff, 0xff, 0xff]));
+          throw new Error(`Transferência interrompida em ${Math.round(maxSent/1024)}/${Math.round(sz/1024)} KB (código 0x${ev.deviceCrc.toString(16)}).`);
+        }
+        if (ev.deviceCrc !== localCrc) {
+          await writeCtrl(encodeFrame(0x74, [0xff, 0xff, 0xff, 0xff]));
+          throw new Error(`CRC16 diferente (relógio 0x${ev.deviceCrc.toString(16)} vs local 0x${localCrc.toString(16)}). Tente novamente.`);
+        }
+
+        log(`✅ CRC16 0x${localCrc.toString(16).toUpperCase()} BATEU 100%! Enviando confirmação 74 00 00 00 00...`);
+        $('bar').style.width = '99%';
+        $('pctText').textContent = 'CRC16 OK! Gravando na memória flash (aguarde 1s)...';
+        await writeCtrl(encodeFrame(0x74, [0x00, 0x00, 0x00, 0x00]));
+
+        // Passo 5: Aguardar 1000ms obrigatórios (CRPBleSDK checkFileCRC)
+        await sleep(1050);
+
+        // Passo 6: Registrar & ATIVAR ID único JieLi (0xB4 11 <faceId u32 LE> 01)!!
+        let faceId = (0x01000000 | (localCrc & 0xffff)) >>> 0;
+        while (downloadedFaceIds.includes(faceId)) faceId = (faceId + 1) >>> 0;
+
+        const regPkt = encodeFrame(0xb4, [0x11, ...u32LeBytes(faceId), 0x01]);
+        log(`→ Registrando e ativando ID #${faceId} (${toHex(regPkt)})...`);
+        $('pctText').textContent = 'Ativando Fenix 8 Titanium Pro na tela do relógio...';
+
+        const confirmPromise = new Promise(res => {
+          pendingInstallConfirmResolver = res;
+          setTimeout(() => { if (pendingInstallConfirmResolver) { pendingInstallConfirmResolver = null; res(null); } }, 4000);
+        });
+        await writeCtrl(regPkt);
+        const confirmed = await confirmPromise;
+
         $('bar').style.width = '100%';
-        $('pctText').textContent = '✅ Watchface Fenix 8 Titanium Pro gravada e ativada no Slot 10!';
+        if (confirmed === true) {
+          $('pctText').textContent = '🎉 Fenix 8 Titanium Pro ATIVADA COM SUCESSO! Olhe no seu relógio!';
+        } else {
+          $('pctText').textContent = '✅ Comando de ativação enviado! Olhe no relógio (ou consulte slots).';
+          await querySlots();
+        }
       } catch (e) {
-        log(`❌ Erro no envio: ${e.message}`);
+        log(`❌ Erro: ${e.message}`);
         $('pctText').textContent = `Erro: ${e.message}`;
       } finally {
         updateButtons();
