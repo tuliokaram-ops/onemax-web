@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Max Studio v5.2 — Galeria Clássicos &amp; Signature (24 Watchfaces)</title>
+  <title>One Max Studio v5.4 — Galeria Clean-Slot (26 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -49,21 +49,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.3 Clean-Slot · 24 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.4 Clean-Slot · 26 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title">Escolha sua Watchface (24 modelos prontos)</div>
+      <div class="sec-title">Escolha sua Watchface (26 modelos prontos)</div>
       <div id="gallery" class="gallery"></div>
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_seiko_snowflake_preview.png?v53" alt="Preview" />
+      <img id="heroImg" src="./onemax_shotokan_preview.png?v54" alt="Preview" />
       <div style="flex:1;min-width:0;">
-        <div id="heroTitle" style="font-weight:800;font-size:16px;">Seiko Presage Snowflake Fuji (Aço Azulado)</div>
+        <div id="heroTitle" style="font-weight:800;font-size:16px;">Karate Shotokan (空手道 · 松濤館)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
         <p id="fileInfo" class="sub" style="margin-top:8px;color:var(--gold);font-weight:600;">Carregando arquivo .bin...</p>
       </div>
@@ -111,13 +111,31 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v5.3 Clean-Slot pronto — 24 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
+      <pre id="log">One Max Studio v5.4 Clean-Slot pronto — 26 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v53';
+    const CACHE_VER = 'v54';
     const CATALOG = [
+      {
+        id: 'shotokan',
+        shortName: 'Karate Shotokan',
+        tag: '松濤館 · Tigre',
+        title: 'Karate Shotokan (空手道 · 松濤館 & Faixa Preta)',
+        desc: 'Tigre Shotokan no Sol Nascente, kanji 空手道 e 松濤館, cerejeiras, Monte Fuji, faixa preta, Data/Ano PT-BR ao vivo (QUI 24 DEZ 2026), hora digital, BPM, KCAL/Passos com arcos vivos, Bateria % e ponteiros 3D.',
+        bin: `./onemax_shotokan.bin?${CACHE_VER}`,
+        preview: `./onemax_shotokan_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'jka_karate',
+        shortName: 'JKA Karate-Do',
+        tag: '日本空手協会',
+        title: 'JKA — Japan Karate Association (Clima & 5 Subdials)',
+        desc: 'Emblema oficial JKA 日本空手協会, Monte Fuji, golpe em zenkutsu-dachi, faixa preta, Data/Ano PT-BR, hora digital, BPM, KCAL (arco vivo), Clima/Temp °C, Passos, Bateria % e ponteiros 3D.',
+        bin: `./onemax_jka_karate.bin?${CACHE_VER}`,
+        preview: `./onemax_jka_karate_preview.png?${CACHE_VER}`,
+      },
       {
         id: 'seiko_snowflake',
         shortName: 'Seiko Snowflake',
