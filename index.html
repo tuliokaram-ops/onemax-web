@@ -33,7 +33,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Instalador Direto</h1>
-          <p class="sub">Protocolo nativo MOYOUNG-V2 (<code style="color:var(--cyan)">0xBA / 0x74 / 0000fee6</code>)</p>
+          <p class="sub">Protocolo nativo MOYOUNG-V2 (<code style="color:var(--cyan)">0xBA / 0x74 / 0000fee6 · v1.2</code>)</p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
@@ -267,7 +267,7 @@
           const block = binBytes.subarray(start, end);
 
           const isLast = (nextIdx === totalBlocks - 1);
-          ackPromise = isLast ? null : waitAck(12000);
+          ackPromise = waitAck(15000);
 
           for (let off = 0; off < block.length; off += chunk) {
             const slice = block.subarray(off, Math.min(off + chunk, block.length));
@@ -290,18 +290,27 @@
           $('bar').style.width = pct + '%';
           $('pctText').textContent = `Enviando watchface: ${pct}% (bloco ${nextIdx + 1}/${totalBlocks})`;
 
-          if (isLast) {
-            log('✅ Último bloco enviado! Aguardando o relógio aplicar a nova watchface...');
+          nextIdx = await ackPromise;
+          if (isLast || nextIdx === 0xffff) {
+            log(`← Relógio confirmou recebimento total (0x${nextIdx.toString(16)})! Finalizando e ativando Slot 10...`);
+            await sleep(150);
+            await writeCtrl([0xfe, 0xea, 0x20, 0x09, 0x74, 0x00, 0x00, 0x00, 0x00]);
+            log('→ Enviado FACE_FINISH (74 00 00 00 00)');
+            await sleep(250);
+            await writeCtrl([0xfe, 0xea, 0x20, 0x0a, 0xb4, 0x11, 0x30, 0x04, 0x00, 0x00]);
+            log('→ Enviado FACE_SET_XFER (b4 11 30 04 00 00)');
+            await sleep(250);
+            await writeCtrl([0xfe, 0xea, 0x20, 0x06, 0x19, 0x0a]);
+            log('→ Enviado SET_FACE Slot 10 (19 0a)');
             break;
           }
-          nextIdx = await ackPromise;
           if (nextIdx >= 0xff00) {
             throw new Error(`Relógio retornou erro 0x${nextIdx.toString(16)} durante a gravação.`);
           }
         }
 
         $('bar').style.width = '100%';
-        $('pctText').textContent = '✅ Watchface Fenix 8 instalada com sucesso! Olhe no relógio!';
+        $('pctText').textContent = '✅ Watchface Fenix 8 Titanium Pro gravada e ativada no Slot 10!';
       } catch (e) {
         log(`❌ Erro no envio: ${e.message}`);
         $('pctText').textContent = `Erro: ${e.message}`;
