@@ -49,21 +49,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v3.0 · Chrome &amp; Bluefy</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v4.0 · 10 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title">Escolha sua Watchface (5 modelos prontos)</div>
+      <div class="sec-title">Escolha sua Watchface (10 modelos prontos)</div>
       <div id="gallery" class="gallery"></div>
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_submariner_verde_preview.png?v=3" alt="Preview" />
+      <img id="heroImg" src="./onemax_retro_flip_preview.png?v=4" alt="Preview" />
       <div style="flex:1;min-width:0;">
-        <div id="heroTitle" style="font-weight:800;font-size:16px;">Submariner "Starbucks"</div>
+        <div id="heroTitle" style="font-weight:800;font-size:16px;">Retro Flip-Clock Circular</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
         <p id="fileInfo" class="sub" style="margin-top:8px;color:var(--gold);font-weight:600;">Carregando arquivo .bin...</p>
       </div>
@@ -106,19 +106,64 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v3.0 pronto — 5 watchfaces validadas (466×466 JieLi CRC16 0xFEEA).</pre>
+      <pre id="log">One Max Studio v4.0 pronto — 10 watchfaces validadas (466×466 JieLi CRC16 0xFEEA).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v3';
+    const CACHE_VER = 'v4';
     const CATALOG = [
+      {
+        id: 'retro_flip',
+        shortName: 'Retro Flip PT-BR',
+        tag: 'Apple Circular',
+        title: 'Retro Flip-Clock Circular PT-BR',
+        desc: 'Adaptação circular do calendário mecânico Split-Flap: AM/PM, hora digital, dia da semana PT-BR, cartões gigantes MÊS + DIA, bateria %, distância KM e passos.',
+        bin: `./onemax_retro_flip.bin?${CACHE_VER}`,
+        preview: `./onemax_retro_flip_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'pixel_chrono',
+        shortName: 'Pixel Chrono',
+        tag: 'Taquímetro + Clima',
+        title: 'Pixel Chronograph Pro (OLED)',
+        desc: 'Preto puro AMOLED, taquímetro verde-limão, data PT-BR + hora digital + clima/temp °C ao vivo no topo, 3 subdials com ponteiros limão vivos (Passos, Calorias, Bateria).',
+        bin: `./onemax_pixel_chrono.bin?${CACHE_VER}`,
+        preview: `./onemax_pixel_chrono_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'mickey_classico',
+        shortName: 'Mickey Clássico',
+        tag: 'Braços Reais!',
+        title: 'Mickey Clássico PT-BR (Braços Giratórios)',
+        desc: 'Os braços de luva branca do Mickey giram de verdade marcando Hora e Minuto! Com ponteiro de segundos vermelho e data ao vivo em PT-BR (QUI, 24 DEZ).',
+        bin: `./onemax_mickey_classico.bin?${CACHE_VER}`,
+        preview: `./onemax_mickey_classico_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'tactical_amber',
+        shortName: 'Tactical Amber',
+        tag: 'HUD Militar',
+        title: 'Tactical Amber GT Pro',
+        desc: 'Preto & laranja âmbar com arcos vivos de Passos, Bateria e Calorias, Clima + °C no radar superior, BPM, Hora Digital, Data às 3h e ponteiros skeleton.',
+        bin: `./onemax_tactical_amber.bin?${CACHE_VER}`,
+        preview: `./onemax_tactical_amber_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'pixel_index',
+        shortName: 'Pixel 12·9·3',
+        tag: 'Minimalista',
+        title: 'Pixel Bold Index (12 · 9 · 3)',
+        desc: 'Minimalismo AMOLED puro com grandes números 12, 9 e 3, ponteiros vazados coral/branco/azul e anel vivo de Passos às 6h (super leve: 130 KB!).',
+        bin: `./onemax_pixel_index.bin?${CACHE_VER}`,
+        preview: `./onemax_pixel_index_preview.png?${CACHE_VER}`,
+      },
       {
         id: 'sub_verde',
         shortName: 'Submariner Verde',
-        tag: 'Diver Clássico',
+        tag: 'Rolex Diver',
         title: 'Submariner "Starbucks" Verde & Preto',
-        desc: 'Bezel Cerachrom esmeralda, mostrador preto laqueado, ponteiros Mercedes luminosos (hora/min/seg reais) e lupa Cyclops de data às 3h.',
+        desc: 'Bezel Cerachrom esmeralda, mostrador preto laqueado, ponteiros Mercedes luminosos reais e lupa Cyclops de data às 3h.',
         bin: `./onemax_submariner_verde.bin?${CACHE_VER}`,
         preview: `./onemax_submariner_verde_preview.png?${CACHE_VER}`,
       },
@@ -134,7 +179,7 @@
       {
         id: 'daytona_panda',
         shortName: 'Daytona Panda',
-        tag: 'Cronógrafo Smart',
+        tag: 'Cronógrafo',
         title: 'Daytona "Panda Pro" Cronógrafo Inteligente',
         desc: 'Bezel taquimétrico cerâmico preto, dial branco pérola e 3 sub-mostradores vivos: BPM (9h), Passos (3h) e Bateria % (6h).',
         bin: `./onemax_daytona_panda.bin?${CACHE_VER}`,
