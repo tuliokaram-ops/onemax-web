@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Max Studio v3.0 — Galeria de Watchfaces (466×466)</title>
+  <title>One Max Studio v5.0 — Galeria Haute Horlogerie (15 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -49,21 +49,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v4.5 Luxury · 10 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.0 Haute Horlogerie · 15 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title">Escolha sua Watchface (10 modelos prontos)</div>
+      <div class="sec-title">Escolha sua Watchface (15 modelos prontos)</div>
       <div id="gallery" class="gallery"></div>
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_retro_flip_preview.png?v=45" alt="Preview" />
+      <img id="heroImg" src="./onemax_tourbillon_anim_preview.png?v50" alt="Preview" />
       <div style="flex:1;min-width:0;">
-        <div id="heroTitle" style="font-weight:800;font-size:16px;">Retro Flip-Clock Titanium Luxury</div>
+        <div id="heroTitle" style="font-weight:800;font-size:16px;">Skeleton Tourbillon 3D (Animado ao Vivo!)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
         <p id="fileInfo" class="sub" style="margin-top:8px;color:var(--gold);font-weight:600;">Carregando arquivo .bin...</p>
       </div>
@@ -106,13 +106,58 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v4.5 Luxury pronto — 10 watchfaces 3D validadas (466×466 JieLi).</pre>
+      <pre id="log">One Max Studio v5.0 Haute Horlogerie pronto — 15 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v45';
+    const CACHE_VER = 'v50';
     const CATALOG = [
+      {
+        id: 'tourbillon_anim',
+        shortName: 'Tourbillon 3D',
+        tag: 'Animado 18k!',
+        title: 'Skeleton Tourbillon 3D (Gaiola 18k Girando ao Vivo!)',
+        desc: 'Pontes esqueleto em titânio chanfrado, 7 rubis lapidados, engrenagens douradas, Reserva de Bateria % (9h), Data (3h) e TURBILHÃO 18K GIRANDO AO VIVO às 6h (animação nativa 0x2E!).',
+        bin: `./onemax_tourbillon_anim.bin?${CACHE_VER}`,
+        preview: `./onemax_tourbillon_anim_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'ap_royaloak',
+        shortName: 'AP Royal Oak',
+        tag: 'Aço Octogonal',
+        title: 'Audemars Piguet Royal Oak "Jumbo" (Azul Tapisserie)',
+        desc: 'Bezel octogonal em aço escovado com 8 parafusos hexagonais em ouro branco, mostrador azul-marinho Petite Tapisserie 3D, ponteiros baton luminosos e janela de Data viva às 3h.',
+        bin: `./onemax_ap_royaloak.bin?${CACHE_VER}`,
+        preview: `./onemax_ap_royaloak_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'patek_nautilus',
+        shortName: 'Patek Nautilus',
+        tag: 'Ouro Rosé 18k',
+        title: 'Patek Philippe Nautilus (Ouro Rosé & Chocolate 3D)',
+        desc: 'Caixa escotilha arredondada em ouro rosé 18k escovado com orelhas laterais, dial chocolate degradê com sulcos horizontais 3D, janela de Data às 3h e cápsula de Bateria % às 6h.',
+        bin: `./onemax_patek_nautilus.bin?${CACHE_VER}`,
+        preview: `./onemax_patek_nautilus_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'tag_porsche',
+        shortName: 'TAG Porsche',
+        tag: 'Motorsport 3D',
+        title: 'TAG Heuer Carrera Porsche Motorsport (Cerâmica)',
+        desc: 'Bezel taquimétrico cerâmico preto com detalhes em vermelho Porsche Racing, 3 subdials rebaixados vivos (BPM 9h, Passos 3h, Bateria % 6h), janela de Data e ponteiro vermelho.',
+        bin: `./onemax_tag_porsche.bin?${CACHE_VER}`,
+        preview: `./onemax_tag_porsche_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'omega_moonwatch',
+        shortName: 'Omega Moon',
+        tag: 'Lunar + Clima',
+        title: 'Omega Speedmaster Moonwatch (Lunar & Clima ao Vivo)',
+        desc: 'Bezel Tachymètre preto fosco (Dot-Over-90), step-dial clássico, BPM (9h), Passos (3h) e subdial Lunar estrelado azul-meia-noite às 6h com Ícone de Clima + Temperatura °C ao vivo!',
+        bin: `./onemax_omega_moonwatch.bin?${CACHE_VER}`,
+        preview: `./onemax_omega_moonwatch_preview.png?${CACHE_VER}`,
+      },
       {
         id: 'retro_flip',
         shortName: 'Retro Flip PT-BR',
@@ -489,8 +534,8 @@
       $('btnFlash').disabled = true;
       const faceLabel = selectedFace ? selectedFace.shortName : 'Watchface';
       try {
-        if (binBytes[0] !== 0x23 || binBytes[1] !== 0x00 || binBytes[2] !== 0xff || binBytes[3] !== 0xff) {
-          throw new Error('Cabeçalho inválido! Este .bin não é do formato 0x0023 (466x466).');
+        if (binBytes[0] < 0x02 || binBytes[0] > 0x3f || binBytes[1] !== 0x00 || binBytes[2] !== 0xff || binBytes[3] !== 0xff) {
+          throw new Error('Cabeçalho inválido! Este .bin não é do formato JieLi 466x466 (0x0023 / 0x002E).');
         }
         const localCrc = jieliCrc16(binBytes, 0xfeea);
 
