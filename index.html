@@ -71,6 +71,7 @@
 
     <div class="card" style="display:flex;flex-direction:column;gap:10px;">
       <button id="btnConnect" class="btn btn-primary">1. Conectar ao Watch One Max (Bluetooth)</button>
+      <button id="btnConnectBluefy" class="btn btn-sec" style="font-size:12px;padding:9px 12px;">iPhone / Bluefy: Buscar Direto por Serviço 0xFEEA</button>
 
       <div id="storageInfo" class="sub" style="color:var(--cyan);display:none;"></div>
 
@@ -371,17 +372,17 @@
       await querySlots();
     }
 
-    $('btnConnect').onclick = async () => {
+    async function connectWatch(useServiceFilter = false) {
       try {
         if (!navigator.bluetooth) {
           alert('Web Bluetooth não disponível neste navegador.\n\n• No iPhone: abra este link dentro do app gratuito Bluefy (App Store).\n• No Android: abra no Google Chrome.');
           return;
         }
-        log('Procurando Watch One Max...');
-        device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: [SVC_MOYOUNG, SVC_BAT]
-        });
+        const opts = useServiceFilter
+          ? { filters: [{ services: [SVC_MOYOUNG] }, { services: [0xfeea] }], optionalServices: [SVC_MOYOUNG, SVC_BAT] }
+          : { acceptAllDevices: true, optionalServices: [SVC_MOYOUNG, SVC_BAT] };
+        log(useServiceFilter ? 'Procurando Watch One Max (filtro 0xFEEA para iPhone/Bluefy)...' : 'Procurando Watch One Max...');
+        device = await navigator.bluetooth.requestDevice(opts);
         device.addEventListener('gattserverdisconnected', () => {
           $('statusBadge').textContent = 'Desconectado';
           log('Desconectado do relógio.');
@@ -409,7 +410,10 @@
       } catch (e) {
         log(`Erro na conexão: ${e.message}`);
       }
-    };
+    }
+
+    $('btnConnect').onclick = () => connectWatch(false);
+    $('btnConnectBluefy').onclick = () => connectWatch(true);
 
     $('btnQuerySlots').onclick = async () => { await querySlots(); };
     $('btnClearSlots').onclick = async () => {
