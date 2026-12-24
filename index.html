@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Max Studio v5.0 — Galeria Haute Horlogerie (15 Watchfaces)</title>
+  <title>One Max Studio v5.1 — Galeria Signature 3D (19 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -49,21 +49,21 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.0 Haute Horlogerie · 15 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.1 Signature 3D · 19 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="sec-title">Escolha sua Watchface (15 modelos prontos)</div>
+      <div class="sec-title">Escolha sua Watchface (19 modelos prontos)</div>
       <div id="gallery" class="gallery"></div>
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_tourbillon_anim_preview.png?v50" alt="Preview" />
+      <img id="heroImg" src="./onemax_alpine_studio_preview.png?v51" alt="Preview" />
       <div style="flex:1;min-width:0;">
-        <div id="heroTitle" style="font-weight:800;font-size:16px;">Skeleton Tourbillon 3D (Animado ao Vivo!)</div>
+        <div id="heroTitle" style="font-weight:800;font-size:16px;">Alpine Titanium Orange 3D (Signature)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
         <p id="fileInfo" class="sub" style="margin-top:8px;color:var(--gold);font-weight:600;">Carregando arquivo .bin...</p>
       </div>
@@ -106,13 +106,49 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v5.0 Haute Horlogerie pronto — 15 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
+      <pre id="log">One Max Studio v5.1 Signature 3D pronto — 19 watchfaces validadas (0x0023 &amp; 0x002E Animado).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v50';
+    const CACHE_VER = 'v51';
     const CATALOG = [
+      {
+        id: 'alpine_studio',
+        shortName: 'Alpine 3D',
+        tag: 'Titânio Laranja',
+        title: 'Alpine Titanium Orange 3D (Montanhas & Clima)',
+        desc: 'Montanhas Alpinas ao amanhecer + bezel titânio/laranja, arcos laranja vivos de Passos e Bateria %, BPM, KCAL, Data PT-BR (QUI 24 DEZ), hora digital aço escovado, Clima/Temp °C e ponteiros 3D.',
+        bin: `./onemax_alpine_studio.bin?${CACHE_VER}`,
+        preview: `./onemax_alpine_studio_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'carbon_red',
+        shortName: 'Carbon Red',
+        tag: 'Fibra Carbono',
+        title: 'Carbon Racing Red 3D (Fibra de Carbono & Ano Vivo)',
+        desc: 'Mostrador em fibra de carbono 3D, cápsula PT-BR com Ano vivo (QUI 24 DEZ 2026), hora digital, 3 subdials vermelhos (BPM, KCAL e Passos com arcos vivos), Clima °C, Bateria % e ponteiros 3D.',
+        bin: `./onemax_carbon_red.bin?${CACHE_VER}`,
+        preview: `./onemax_carbon_red_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'nippon_fuji',
+        shortName: 'Nippon Fuji 日本',
+        tag: 'Japão Sakura',
+        title: 'Nippon Fuji Sakura 日本 (Monte Fuji, Pagode & Torii)',
+        desc: 'Monte Fuji, Sol Nascente com kanji 日本 em ouro, cerejeiras Sakura, Pagode, Portal Torii, ondas Seigaiha, Data PT-BR + Ano vivo, hora digital, BPM, KCAL (arco vivo), Clima °C, Bateria %, Passos e ponteiros 3D.',
+        bin: `./onemax_nippon_fuji.bin?${CACHE_VER}`,
+        preview: `./onemax_nippon_fuji_preview.png?${CACHE_VER}`,
+      },
+      {
+        id: 'nier_2b',
+        shortName: '2B NieR YoRHa',
+        tag: 'Edição Especial',
+        title: 'NieR:Automata — 2B YoRHa (Lua Cheia & Pod 042)',
+        desc: 'Arte 3D fotorrealista de 2B, Pod 042, Lua Cheia e lírios carmim, com Data PT-BR + Ano vivo (QUI 24 DEZ 2026), hora digital, BPM, KCAL, Clima °C, Bateria %, Passos e ponteiros analógicos 3D reais.',
+        bin: `./onemax_nier_2b.bin?${CACHE_VER}`,
+        preview: `./onemax_nier_2b_preview.png?${CACHE_VER}`,
+      },
       {
         id: 'tourbillon_anim',
         shortName: 'Tourbillon 3D',
