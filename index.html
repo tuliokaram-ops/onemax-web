@@ -49,7 +49,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.2 Clássicos &amp; Signature · 24 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.3 Clean-Slot · 24 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
@@ -61,7 +61,7 @@
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_seiko_snowflake_preview.png?v52" alt="Preview" />
+      <img id="heroImg" src="./onemax_seiko_snowflake_preview.png?v53" alt="Preview" />
       <div style="flex:1;min-width:0;">
         <div id="heroTitle" style="font-weight:800;font-size:16px;">Seiko Presage Snowflake Fuji (Aço Azulado)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
@@ -74,6 +74,11 @@
       <button id="btnConnectBluefy" class="btn btn-sec" style="font-size:12px;padding:9px 12px;">iPhone / Bluefy: Buscar Direto por Serviço 0xFEEA</button>
 
       <div id="storageInfo" class="sub" style="color:var(--cyan);display:none;"></div>
+
+      <label class="sub" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg);">
+        <input id="chkCleanSlot" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--gold);" />
+        <span>Substituir slot limpo antes de instalar (evita quadrado branco em "Mostradores")</span>
+      </label>
 
       <button id="btnFlash" class="btn btn-gold" disabled>2. Instalar Watchface no Relógio</button>
 
@@ -106,12 +111,12 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v5.2 pronto — 24 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
+      <pre id="log">One Max Studio v5.3 Clean-Slot pronto — 24 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v52';
+    const CACHE_VER = 'v53';
     const CATALOG = [
       {
         id: 'seiko_snowflake',
@@ -529,18 +534,32 @@
     }
 
     async function deleteDownloadedIds(ids) {
-      if (!ids.length) {
+      const targetIds = [...new Set(ids)].filter(id => id > 0);
+      if (!targetIds.length) {
         log('Nenhuma watchface baixada para apagar.');
         return;
       }
       await writeCtrl(encodeFrame(0x19, [0x03]));
-      await sleep(250);
-      const payload = [0x13, ids.length & 0xff];
-      for (const id of ids) payload.push(...u32LeBytes(id));
-      log(`→ Apagando WFs [${ids.join(', ')}] (0xB4 13)...`);
+      await sleep(300);
+      const payload = [0x13, targetIds.length & 0xff];
+      for (const id of targetIds) payload.push(...u32LeBytes(id));
+      log(`→ Apagando WFs [${targetIds.join(', ')}] (0xB4 13)...`);
       await writeCtrl(encodeFrame(0xb4, payload));
-      await sleep(1500);
+      await sleep(1600);
       await querySlots();
+
+      // Fallback individual caso algum firmware exija exclusão 1-a-1 (sem byte de contagem ou 1 por pacote)
+      if (downloadedFaceIds.length > 0) {
+        const rem = [...downloadedFaceIds];
+        for (const id of rem) {
+          log(`→ Limpando slot restante #${id} individualmente...`);
+          await writeCtrl(encodeFrame(0xb4, [0x13, 0x01, ...u32LeBytes(id)]));
+          await sleep(700);
+          await writeCtrl(encodeFrame(0xb4, [0x13, ...u32LeBytes(id)]));
+          await sleep(700);
+        }
+        await querySlots();
+      }
     }
 
     async function connectWatch(useServiceFilter = false) {
@@ -620,10 +639,12 @@
         }
         const localCrc = jieliCrc16(binBytes, 0xfeea);
 
-        $('pctText').textContent = 'Verificando espaço na memória do relógio...';
+        $('pctText').textContent = 'Verificando espaço e slots no relógio...';
         await querySlots();
-        if (freeStorageBytes !== null && freeStorageBytes <= binBytes.length + 8192 && downloadedFaceIds.length > 0) {
-          $('pctText').textContent = 'Liberando espaço automaticamente no relógio...';
+        const wantClean = $('chkCleanSlot') ? $('chkCleanSlot').checked : true;
+        const needSpace = freeStorageBytes !== null && freeStorageBytes <= binBytes.length + 16384;
+        if (downloadedFaceIds.length > 0 && (wantClean || needSpace)) {
+          $('pctText').textContent = 'Limpando slot anterior para evitar quadrado branco...';
           await deleteDownloadedIds(downloadedFaceIds);
         }
 
