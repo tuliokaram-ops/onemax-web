@@ -56,7 +56,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.6 Fix Memória · 26 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.7 Anti-Reboot · 26 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
@@ -69,7 +69,7 @@
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_shotokan_preview.png?v56" alt="Preview" />
+      <img id="heroImg" src="./onemax_shotokan_preview.png?v57" alt="Preview" />
       <div style="flex:1;min-width:0;">
         <div id="heroTitle" style="font-weight:800;font-size:16px;">Karate Shotokan (空手道 · 松濤館)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
@@ -119,12 +119,12 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v5.6 Fix Memória pronto — 26 watchfaces 3D validadas (0x0023 &amp; 0x002E Animado).</pre>
+      <pre id="log">One Max Studio v5.7 Anti-Reboot pronto — protocolo CRRePa 0xB4 13/04/05 exato (26 watchfaces).</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v56';
+    const CACHE_VER = 'v57';
     const CATALOG = [
       {
         id: 'shotokan',
@@ -533,11 +533,29 @@
             }
             return;
           }
+          if (sub === 0x05 && body.length >= 2) {
+            const ok = body[1] === 0x00;
+            log(`← Exclusão Flash 0xB4 05: ${ok ? 'OK (0x00)!' : 'código 0x' + body[1].toString(16)}`);
+            if (pendingDeleteConfirmResolver) {
+              const r = pendingDeleteConfirmResolver;
+              pendingDeleteConfirmResolver = null;
+              r(ok);
+            }
+            return;
+          }
           log(`← RAW 0xB4: ${toHex(v)}`);
           return;
         }
       }
       log(`← Notify: ${toHex(v)}`);
+    }
+
+    let pendingDeleteConfirmResolver = null;
+    function waitDeleteAck(timeoutMs = 4500) {
+      return new Promise(res => {
+        const t = setTimeout(() => { if (pendingDeleteConfirmResolver) { pendingDeleteConfirmResolver = null; res(null); } }, timeoutMs);
+        pendingDeleteConfirmResolver = (ok) => { clearTimeout(t); res(ok); };
+      });
     }
 
     function loadKnownIds() {
@@ -578,10 +596,11 @@
     }
 
     async function querySlots() {
-      await writeCtrl(encodeFrame(0xb4, [0x10]));
-      await sleep(250);
+      // Ordem exata do SDK CRRePa: 0xB4 12 (IDs baixados) seguido de 0xB4 10 (ID ativo + bytes livres)
       await writeCtrl(encodeFrame(0xb4, [0x12]));
-      await sleep(380);
+      await sleep(280);
+      await writeCtrl(encodeFrame(0xb4, [0x10]));
+      await sleep(320);
     }
 
     async function deleteDownloadedIds(extraIds = []) {
@@ -590,9 +609,9 @@
       if (displayFaceId !== null && displayFaceId >= 100) saveKnownId(displayFaceId);
 
       // Troca primeiro para mostrador de fábrica #3 para liberar o arquivo ativo na Flash!
-      log('→ Alternando temporariamente para mostrador de fábrica #3 (0x19 03)...');
+      log('→ Alternando para mostrador de fábrica #3 (0x19 03)...');
       await writeCtrl(encodeFrame(0x19, [0x03]));
-      await sleep(450);
+      await sleep(500);
       await querySlots();
 
       for (const id of getAllCustomIds()) initialIds.add(id);
@@ -606,23 +625,25 @@
         return;
       }
 
-      // Tentativa 1: exclusão em lote [0x13, count, id...]
+      // Comando oficial CRRePa 1: 0xB4 13 <count> <u32 LE ids...> + aguarda ACK 0xB4 05 (até 4,5s para apagar Flash!)
       const payload = [0x13, targetIds.length & 0xff];
       for (const id of targetIds) payload.push(...u32LeBytes(id));
-      log(`→ Apagando WFs [${targetIds.join(', ')}] (0xB4 13 lote)...`);
+      log(`→ Apagando WFs [${targetIds.join(', ')}] (0xB4 13 oficial, aguarde até 4s)...`);
+      let pDel = waitDeleteAck(4500);
       await writeCtrl(encodeFrame(0xb4, payload));
-      await sleep(1600);
+      await pDel;
+      await sleep(500);
       await querySlots();
 
-      // Tentativa 2: se a memória livre não aumentou ou ainda sobraram IDs, tenta formato individual [0x13, id] e [0x13, 0x01, id]
+      // Comando oficial CRRePa 2 (fallback seguro): 0xB4 04 <u32 LE id> (NUNCA 0xB4 13 sem contagem!)
       const freedEnough = (beforeFree !== null && freeStorageBytes !== null && freeStorageBytes > beforeFree + 16384);
       if (!freedEnough || downloadedFaceIds.length > 0) {
         for (const id of targetIds) {
-          log(`→ Apagando #${id} individual (0xB4 13 sem contagem)...`);
-          await writeCtrl(encodeFrame(0xb4, [0x13, ...u32LeBytes(id)]));
-          await sleep(900);
-          await writeCtrl(encodeFrame(0xb4, [0x13, 0x01, ...u32LeBytes(id)]));
-          await sleep(900);
+          log(`→ Apagando #${id} via comando oficial 0xB4 04...`);
+          pDel = waitDeleteAck(4500);
+          await writeCtrl(encodeFrame(0xb4, [0x04, ...u32LeBytes(id)]));
+          await pDel;
+          await sleep(500);
         }
         await querySlots();
       }
