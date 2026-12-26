@@ -1,0 +1,35 @@
+# OneMax Web — .gitignore
+
+# Segredos e variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Dados pessoais / financeiros / backups locais
+*.csv
+*.xlsx
+*.xls
+*.ofx
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+
+# Python / build / SO
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini
