@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>One Max Studio v5.8 — Galeria PWA (26 Watchfaces)</title>
+  <title>One Max Studio v5.9 — Galeria PWA (26 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -56,7 +56,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.8 Sync-Memória · 26 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.9 Turbo-Fit · 26 WFs ≤ 412 KB</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
@@ -69,7 +69,7 @@
     </div>
 
     <div class="card preview">
-      <img id="heroImg" src="./onemax_shotokan_preview.png?v57" alt="Preview" />
+      <img id="heroImg" src="./onemax_shotokan_preview.png?v59" alt="Preview" />
       <div style="flex:1;min-width:0;">
         <div id="heroTitle" style="font-weight:800;font-size:16px;">Karate Shotokan (空手道 · 松濤館)</div>
         <p id="heroDesc" class="sub" style="margin-top:4px;">Carregando detalhes...</p>
@@ -84,8 +84,8 @@
       <div id="storageInfo" class="sub" style="color:var(--cyan);display:none;"></div>
 
       <label class="sub" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg);">
-        <input id="chkCleanSlot" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--gold);" />
-        <span>Substituir slot limpo antes de instalar (libera memória e evita quadrado branco)</span>
+        <input id="chkCleanSlot" type="checkbox" style="width:16px;height:16px;accent-color:var(--gold);" />
+        <span>Forçar limpeza de slot antes de instalar (opcional — só se faltar espaço)</span>
       </label>
 
       <button id="btnFlash" class="btn btn-gold" disabled>2. Instalar Watchface no Relógio</button>
@@ -119,12 +119,12 @@
 
     <div class="card">
       <div class="sec-title" style="margin-bottom:6px;color:var(--muted);">Log em Tempo Real</div>
-      <pre id="log">One Max Studio v5.7 Anti-Reboot pronto — protocolo CRRePa 0xB4 13/04/05 exato (26 watchfaces).</pre>
+      <pre id="log">One Max Studio v5.9 Turbo-Fit pronto — todas as 26 watchfaces otimizadas ≤ 412 KB para caber direto na memória do Watch One Max!</pre>
     </div>
   </div>
 
   <script>
-    const CACHE_VER = 'v57';
+    const CACHE_VER = 'v59';
     const CATALOG = [
       {
         id: 'shotokan',
@@ -784,8 +784,8 @@
         $('pctText').textContent = 'Verificando espaço e slots no relógio...';
         await querySlots();
         const customIds = getAllCustomIds();
-        const wantClean = $('chkCleanSlot') ? $('chkCleanSlot').checked : true;
-        const needSpace = freeStorageBytes !== null && freeStorageBytes <= binBytes.length + 16384;
+        const wantClean = $('chkCleanSlot') ? $('chkCleanSlot').checked : false;
+        const needSpace = freeStorageBytes !== null && freeStorageBytes <= binBytes.length + 4096;
         if ((customIds.length > 0 || needSpace) && (wantClean || needSpace)) {
           $('pctText').textContent = 'Liberando memória e limpando watchface anterior...';
           await deleteDownloadedIds(customIds);
