@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <title>One Max Studio v5.5 — Galeria PWA (26 Watchfaces)</title>
+  <title>One Max Studio v5.8 — Galeria PWA (26 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -56,7 +56,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.7 Anti-Reboot · 26 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.8 Sync-Memória · 26 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
@@ -376,10 +376,13 @@
     let freeStorageBytes = null;
     let displayFaceId = null;
     let downloadedFaceIds = [];
+    let isBusy = false;
 
     let pendingBlockSizeResolver = null;
     let pendingAckResolver = null;
     let pendingInstallConfirmResolver = null;
+    let pendingSlots12Resolver = null;
+    let pendingSlots10Resolver = null;
 
     const $ = (id) => document.getElementById(id);
     function log(msg) {
@@ -458,20 +461,22 @@
 
     function updateButtons() {
       const conn = !!(device && device.gatt && device.gatt.connected && chrCtrl && chrData);
-      $('btnFlash').disabled = !(conn && binBytes && binBytes.length > 512 && binBytes.length <= 1048576);
-      $('btnQuerySlots').disabled = !conn;
-      $('btnClearSlots').disabled = !conn;
-      $('btnBuzz').disabled = !conn;
-      $('btnBat').disabled = !chrBat;
-      $('btnNotify').disabled = !conn;
+      const ready = conn && !isBusy;
+      $('btnFlash').disabled = !(ready && binBytes && binBytes.length > 512 && binBytes.length <= 1048576);
+      $('btnQuerySlots').disabled = !ready;
+      $('btnClearSlots').disabled = !ready;
+      $('btnBuzz').disabled = !ready;
+      $('btnBat').disabled = !(ready && chrBat);
+      $('btnNotify').disabled = !ready;
     }
 
     function updateStorageUI() {
       const el = $('storageInfo');
-      if (freeStorageBytes === null && downloadedFaceIds.length === 0) return;
+      const allIds = getAllCustomIds();
+      if (freeStorageBytes === null && allIds.length === 0) return;
       el.style.display = 'block';
       const kb = freeStorageBytes !== null ? `${Math.round(freeStorageBytes / 1024)} KB livres` : '?';
-      const ids = downloadedFaceIds.length ? downloadedFaceIds.map(id => `#${id}`).join(', ') : 'nenhuma';
+      const ids = allIds.length ? allIds.map(id => `#${id}`).join(', ') : 'nenhuma';
       el.textContent = `Memória JieLi: ${kb} · WFs instaladas: ${ids}`;
     }
 
@@ -509,6 +514,11 @@
             freeStorageBytes = (body[5] | (body[6] << 8) | (body[7] << 16) | (body[8] << 24)) >>> 0;
             log(`← JieLi Info: ativo=#${displayFaceId}, livre=${freeStorageBytes.toLocaleString()} B`);
             updateStorageUI();
+            if (pendingSlots10Resolver) {
+              const r = pendingSlots10Resolver;
+              pendingSlots10Resolver = null;
+              r(true);
+            }
             return;
           }
           if (sub === 0x12) {
@@ -521,6 +531,11 @@
             }
             log(`← WFs baixadas no relógio: [${downloadedFaceIds.join(', ')}]`);
             updateStorageUI();
+            if (pendingSlots12Resolver) {
+              const r = pendingSlots12Resolver;
+              pendingSlots12Resolver = null;
+              r(true);
+            }
             return;
           }
           if (sub === 0x02 && body.length >= 2) {
@@ -595,12 +610,23 @@
       return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
     }
 
-    async function querySlots() {
-      // Ordem exata do SDK CRRePa: 0xB4 12 (IDs baixados) seguido de 0xB4 10 (ID ativo + bytes livres)
+    async function querySlots(timeoutMs = 3500) {
+      // Ordem exata do SDK CRRePa: aguarda resposta REAL de 0xB4 12 e depois 0xB4 10 (sem sleep curto!)
+      const p12 = new Promise(res => {
+        const t = setTimeout(() => { if (pendingSlots12Resolver) { pendingSlots12Resolver = null; res(false); } }, timeoutMs);
+        pendingSlots12Resolver = () => { clearTimeout(t); res(true); };
+      });
       await writeCtrl(encodeFrame(0xb4, [0x12]));
-      await sleep(280);
+      await p12;
+      await sleep(120);
+
+      const p10 = new Promise(res => {
+        const t = setTimeout(() => { if (pendingSlots10Resolver) { pendingSlots10Resolver = null; res(false); } }, timeoutMs);
+        pendingSlots10Resolver = () => { clearTimeout(t); res(true); };
+      });
       await writeCtrl(encodeFrame(0xb4, [0x10]));
-      await sleep(320);
+      await p10;
+      await sleep(120);
     }
 
     async function deleteDownloadedIds(extraIds = []) {
@@ -611,7 +637,7 @@
       // Troca primeiro para mostrador de fábrica #3 para liberar o arquivo ativo na Flash!
       log('→ Alternando para mostrador de fábrica #3 (0x19 03)...');
       await writeCtrl(encodeFrame(0x19, [0x03]));
-      await sleep(500);
+      await sleep(750);
       await querySlots();
 
       for (const id of getAllCustomIds()) initialIds.add(id);
@@ -628,22 +654,24 @@
       // Comando oficial CRRePa 1: 0xB4 13 <count> <u32 LE ids...> + aguarda ACK 0xB4 05 (até 4,5s para apagar Flash!)
       const payload = [0x13, targetIds.length & 0xff];
       for (const id of targetIds) payload.push(...u32LeBytes(id));
-      log(`→ Apagando WFs [${targetIds.join(', ')}] (0xB4 13 oficial, aguarde até 4s)...`);
+      const frame13 = encodeFrame(0xb4, payload);
+      log(`→ Apagando WFs [${targetIds.join(', ')}] (0xB4 13: ${toHex(frame13)})...`);
       let pDel = waitDeleteAck(4500);
-      await writeCtrl(encodeFrame(0xb4, payload));
+      await writeCtrl(frame13);
       await pDel;
-      await sleep(500);
+      await sleep(600);
       await querySlots();
 
       // Comando oficial CRRePa 2 (fallback seguro): 0xB4 04 <u32 LE id> (NUNCA 0xB4 13 sem contagem!)
       const freedEnough = (beforeFree !== null && freeStorageBytes !== null && freeStorageBytes > beforeFree + 16384);
       if (!freedEnough || downloadedFaceIds.length > 0) {
         for (const id of targetIds) {
-          log(`→ Apagando #${id} via comando oficial 0xB4 04...`);
+          const frame04 = encodeFrame(0xb4, [0x04, ...u32LeBytes(id)]);
+          log(`→ Apagando #${id} via comando oficial 0xB4 04 (${toHex(frame04)})...`);
           pDel = waitDeleteAck(4500);
-          await writeCtrl(encodeFrame(0xb4, [0x04, ...u32LeBytes(id)]));
+          await writeCtrl(frame04);
           await pDel;
-          await sleep(500);
+          await sleep(600);
         }
         await querySlots();
       }
@@ -664,10 +692,13 @@
         log(useServiceFilter ? 'Procurando Watch One Max (filtro 0xFEEA para iPhone/Bluefy)...' : 'Procurando Watch One Max...');
         device = await navigator.bluetooth.requestDevice(opts);
         device.addEventListener('gattserverdisconnected', () => {
+          isBusy = false;
           $('statusBadge').textContent = 'Desconectado';
           log('Desconectado do relógio.');
           updateButtons();
         });
+        isBusy = true;
+        updateButtons();
         server = await device.gatt.connect();
         const svc = await server.getPrimaryService(SVC_MOYOUNG);
         chrCtrl   = await svc.getCharacteristic(CHR_CTRL);
@@ -682,23 +713,43 @@
         } catch (_) {}
 
         $('statusBadge').textContent = `Conectado: ${device.name || 'One Max'}`;
-        $('pctText').textContent = 'Conectado! Consultando memória do relógio...';
+        $('pctText').textContent = 'Conectado! Lendo memória do relógio...';
         log(`Conectado a ${device.name}!`);
-        updateButtons();
+        await sleep(300);
         await querySlots();
         $('pctText').textContent = 'Pronto! Escolha qualquer watchface acima e toque no botão dourado.';
       } catch (e) {
         log(`Erro na conexão: ${e.message}`);
+      } finally {
+        isBusy = false;
+        updateButtons();
       }
     }
 
     $('btnConnect').onclick = () => connectWatch(false);
     $('btnConnectBluefy').onclick = () => connectWatch(true);
 
-    $('btnQuerySlots').onclick = async () => { await querySlots(); };
+    $('btnQuerySlots').onclick = async () => {
+      if (isBusy) return;
+      isBusy = true;
+      updateButtons();
+      try { await querySlots(); } finally { isBusy = false; updateButtons(); }
+    };
     $('btnClearSlots').onclick = async () => {
-      await querySlots();
-      await deleteDownloadedIds(getAllCustomIds());
+      if (isBusy) return;
+      isBusy = true;
+      updateButtons();
+      try {
+        $('pctText').textContent = 'Limpando watchfaces instaladas na memória...';
+        await querySlots();
+        await deleteDownloadedIds(getAllCustomIds());
+        $('pctText').textContent = `Limpeza concluída! Memória livre: ${freeStorageBytes !== null ? Math.round(freeStorageBytes / 1024) + ' KB' : '?'}`;
+      } catch (e) {
+        log(`❌ Erro ao limpar: ${e.message}`);
+      } finally {
+        isBusy = false;
+        updateButtons();
+      }
     };
 
     $('btnBuzz').onclick = async () => {
@@ -720,8 +771,9 @@
     };
 
     $('btnFlash').onclick = async () => {
-      if (!binBytes) return;
-      $('btnFlash').disabled = true;
+      if (!binBytes || isBusy) return;
+      isBusy = true;
+      updateButtons();
       const faceLabel = selectedFace ? selectedFace.shortName : 'Watchface';
       try {
         if (binBytes[0] < 0x02 || binBytes[0] > 0x3f || binBytes[1] !== 0x00 || binBytes[2] !== 0xff || binBytes[3] !== 0xff) {
@@ -742,11 +794,11 @@
         log('→ Passo 1: Negociando bloco JieLi (0xBA 01)...');
         const pBlock = new Promise(res => {
           pendingBlockSizeResolver = res;
-          setTimeout(() => { if (pendingBlockSizeResolver) { pendingBlockSizeResolver = null; res(8192); } }, 2000);
+          setTimeout(() => { if (pendingBlockSizeResolver) { pendingBlockSizeResolver = null; res(8192); } }, 3000);
         });
         await writeCtrl(encodeFrame(0xba, [0x01]));
         blockSize = await pBlock;
-        await sleep(120);
+        await sleep(150);
 
         const sz = binBytes.length;
         const initPkt = encodeFrame(0x74, [(sz >>> 24) & 0xff, (sz >>> 16) & 0xff, (sz >>> 8) & 0xff, sz & 0xff]);
@@ -845,6 +897,7 @@
         log(`❌ Erro: ${e.message}`);
         $('pctText').textContent = `Erro: ${e.message}`;
       } finally {
+        isBusy = false;
         updateButtons();
       }
     };
