@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Max Studio v5.4 — Galeria Clean-Slot (26 Watchfaces)</title>
+  <meta name="theme-color" content="#070b12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="One Max" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <title>One Max Studio v5.5 — Galeria PWA (26 Watchfaces)</title>
   <style>
     :root { --bg: #070b12; --card: #0e1622; --card2: #121d2d; --border: #1e3148; --fg: #edf4fa; --muted: #8aa4ba; --cyan: #48e0ff; --gold: #dfaf58; --ok: #34d399; --err: #f87171; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
@@ -49,10 +56,11 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h1>Watch One Max — Galeria Studio</h1>
-          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.4 Clean-Slot · 26 Watchfaces</code></p>
+          <p class="sub">Coleção Exclusiva 466×466 · <code style="color:var(--cyan)">JieLi v5.5 PWA · 26 Watchfaces</code></p>
         </div>
         <span id="statusBadge" class="badge">Desconectado</span>
       </div>
+      <button id="btnInstallApp" class="btn btn-sec" style="margin-top:10px;padding:9px 12px;font-size:12.5px;border-color:#2a4562;color:var(--gold);">📲 Criar Atalho / Instalar App na Tela Inicial</button>
     </div>
 
     <div class="card">
@@ -775,7 +783,46 @@
       }
     };
 
-    // Inicializa galeria com Submariner Starbucks selecionada
+    // Suporte PWA: botão 1-toque para instalar na tela inicial (Android Chrome + guia iPhone/Bluefy)
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && $('btnInstallApp')) {
+      $('btnInstallApp').style.display = 'none';
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if ($('btnInstallApp')) {
+        $('btnInstallApp').textContent = '📲 Instalar "One Max Studio" na Tela Inicial (1 toque)';
+      }
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if ($('btnInstallApp')) $('btnInstallApp').style.display = 'none';
+      log('✅ Atalho One Max Studio instalado na tela inicial!');
+    });
+    if ($('btnInstallApp')) {
+      $('btnInstallApp').onclick = async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          log(outcome === 'accepted' ? '✅ Atalho adicionado à tela inicial!' : 'Instalação cancelada.');
+          deferredInstallPrompt = null;
+          return;
+        }
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isIOS) {
+          alert('No iPhone:\n\n• Para instalar watchfaces por Bluetooth, abra sempre no app Bluefy e salve nos Favoritos (★) ou deixe como página inicial.\n• Para um ícone na Tela de Início (só ver galeria): abra no Safari → toque em Compartilhar (↑) → "Adicionar à Tela de Início".');
+        } else {
+          alert('No Samsung / Android (Google Chrome):\n\n1. Toque nos 3 pontinhos (⋮) no canto superior direito do Chrome.\n2. Toque em "Adicionar à tela inicial" (ou "Instalar aplicativo").\n3. Confirme em "Instalar" — o ícone dourado do One Max Studio vai aparecer junto aos seus apps!');
+        }
+      };
+    }
+
+    // Inicializa galeria
     selectCatalogFace(CATALOG[0]);
   </script>
 </body>
