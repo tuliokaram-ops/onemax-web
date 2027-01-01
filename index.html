@@ -904,8 +904,23 @@
 
     // Suporte PWA: botão 1-toque para instalar na tela inicial (Android Chrome + guia iPhone/Bluefy)
     let deferredInstallPrompt = null;
+    // Guarda os mostradores e prévias em segundo plano para o app funcionar sem internet.
+    async function saveCatalogOffline() {
+      if (navigator.connection && navigator.connection.saveData) return;
+      const cache = await caches.open(`onemax-${CACHE_VER}`);
+      let saved = 0;
+      for (const url of CATALOG.flatMap(item => [item.preview, item.bin])) {
+        if (await cache.match(url)) continue;
+        await cache.add(url);
+        saved++;
+      }
+      if (saved) log('✅ Modo offline pronto: app e mostradores salvos neste aparelho.');
+    }
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register(`./sw.js?v=${CACHE_VER}`)
+        .then(() => navigator.serviceWorker.ready)
+        .then(saveCatalogOffline)
+        .catch((e) => console.warn('Modo offline indisponível:', e));
     }
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone && $('btnInstallApp')) {
